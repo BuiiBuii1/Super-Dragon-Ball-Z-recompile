@@ -8,7 +8,7 @@ bash /src/scripts/linux/packages.sh     # Ubuntu's packages for building
 bash /src/scripts/linux/tools.sh        # Zig, SDL2, wgpu-native and the two translators -> /b/toolchain
 bash /src/scripts/linux/deps.sh         # the libraries of the graphics program, as PCSX2 builds them -> /b/deps
 bash /src/scripts/linux/gsrunner.sh     # PCSX2 with patches/pcsx2-sdbz-all.patch and patches/pcsx2-linux.patch -> /b/toolchain/gsdx
-python3 /src/scripts/make_kit_linux.py 0.4   # -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.4-Linux-x64.AppImage and .tar.gz, from the last commit; set USERNAME to your own name first, it must not be inside
+python3 /src/scripts/make_kit_linux.py 0.5   # -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.5-Linux-x64.AppImage and .tar.gz, from the last commit; set USERNAME to your own name first, it must not be inside
 ```
 
 - `--shm-size`: the graphics program shares about 1 GB of memory with itself; Docker gives 64 MB. Real systems have enough.

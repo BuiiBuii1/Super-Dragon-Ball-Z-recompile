@@ -2587,6 +2587,17 @@ const std::string &halt_reason() { return g_halt_reason; }
 
 void apply_fov() { apply_fov_impl(); }
 
+int g_camera_wide = -1;   // not decided yet: as in the settings
+bool camera_wide() {
+    if (g_camera_wide < 0) {
+        const char *shape = std::getenv("PS2_PRESENT_AR");
+        g_camera_wide = shape && std::strcmp(shape, "16:9") == 0;
+    }
+    return g_camera_wide != 0;
+}
+void set_camera_wide(bool wide) { g_camera_wide = wide; }
+std::uint32_t camera_width() { return camera_wide() ? 0x3F100000u : 0x3F400000u; }   // 0.5625 or 0.75
+
 namespace {
 
 constexpr char kStateMagic[8] = {'P', 'S', '2', 'S', 'T', 'A', 'T', 'E'};

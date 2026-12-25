@@ -10,6 +10,11 @@
 
 namespace ps2 {
 
+// Super Dragon Ball Z: the width of the camera's view for the chosen picture shape, as the bits of a float (4:3 is 0.75).
+std::uint32_t camera_width();
+bool camera_wide();              // 16:9, showing more at the sides
+void set_camera_wide(bool wide); // online: both games need the same view
+
 using UnitFn = void (*)(Cpu &, std::uint32_t entry, std::uint32_t depth);
 
 inline constexpr std::uint32_t kMaxDepth = 192;

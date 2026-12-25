@@ -7,6 +7,7 @@
 #define GEKKONET_NO_ASIO
 #include "gekkonet.h"
 
+#include "ps2/generated.hpp"
 #include "ps2/memory.hpp"
 #include "ps2/state.hpp"
 #include "ps2/system.hpp"
@@ -387,6 +388,7 @@ bool connect(const std::string &spec, const std::string &program, std::string &w
     const std::string path = g_options.memcard_path;
     std::vector<std::uint8_t> mine = iop::sio2::own_card(), theirs;
     net::Start start;
+    start.wide = camera_wide();
     if (!net::connect(spec, hash(self.data(), self.size()), mine, theirs, g_delay, start, why)) return false;
     std::error_code ec;
     if (std::filesystem::exists(path, ec)) {
@@ -399,6 +401,7 @@ bool connect(const std::string &spec, const std::string &program, std::string &w
     }
     if (!iop::sio2::set_cards(start.player ? theirs : mine, start.player ? mine : theirs, start.player, path)) { why = "the other player's memory card is not a PlayStation 2 card"; return false; }
     std::fprintf(stderr, "[online] slot 1: player 1's card, slot 2: player 2's card; yours is slot %d\n", start.player + 1);
+    set_camera_wide(start.wide);
     g_me = start.player;
     g_delay = start.delay;
     g_clock = start.time;

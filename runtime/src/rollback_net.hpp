@@ -7,7 +7,7 @@
 
 namespace ps2::rollback::net {
 
-struct Start { int player = 0; std::uint32_t time = 0; int delay = 2; };
+struct Start { int player = 0; std::uint32_t time = 0; int delay = 2; bool wide = false; };   // wide: in, this player's 16:9 view; out, whether both have it
 
 // spec: "server=host:port;room=CODE;name=NAME", "steam=1;room=CODE", "host=PORT" or "join=ADDRESS:PORT". Blocks until both are ready. Each player's own
 // memory card goes to the other one: mine there, theirs here. False with a reason when it cannot be done.

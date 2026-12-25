@@ -162,7 +162,7 @@
     {
       "id": "aspect",
       "label": "Picture Shape",
-      "help": "4:3 is the original shape. 16:9 stretches the picture to fill a wide screen.",
+      "help": "4:3 is the original shape. 8:7 shows the PS2 picture without stretching it. 16:9 shows more at the sides; online, only when both of you choose it.",
       "choices": [
         {
           "label": "4:3 (original)",
@@ -171,7 +171,13 @@
           }
         },
         {
-          "label": "16:9 (stretched)",
+          "label": "8:7",
+          "set": {
+            "recomp/aspect": "8:7"
+          }
+        },
+        {
+          "label": "16:9 (wide)",
           "set": {
             "recomp/aspect": "16:9"
           }

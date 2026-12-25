@@ -2,7 +2,7 @@
 """Puts the Linux version for others together: everything to build the game from one's own disc, and nothing of the game.
 Runs in the container that scripts/linux/README.md describes, and takes this project's files from the last commit.
 
-  python3 /src/scripts/make_kit_linux.py 0.4     -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.4-Linux-x64.AppImage and .tar.gz
+  python3 /src/scripts/make_kit_linux.py 0.5     -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.5-Linux-x64.AppImage and .tar.gz
 """
 import hashlib
 import io
@@ -59,7 +59,7 @@ def appimage(version):
 def main():
     version = [a for a in sys.argv[1:] if re.fullmatch(r"\d+(\.\d+)+", a)]
     if not version:
-        raise SystemExit("which version? for example: make_kit_linux.py 0.4")
+        raise SystemExit("which version? for example: make_kit_linux.py 0.5")
     if OUT.exists():
         shutil.rmtree(OUT)
     committed(ROOT, lambda f: f if (f.split("/")[0] in make_kit.SOURCES or f in FILES) and not f.startswith(OTHERS) and not WINDOWS.search(f) else "README.md" if f == "docs/tester-kit-linux.md" else None)

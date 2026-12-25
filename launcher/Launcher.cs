@@ -389,7 +389,7 @@ namespace Sdbz
             StackPanel s = new StackPanel();
             s.Children.Add(Row("Screen", "Play in a window or fill the screen.", "screen_mode", new[] { "Windowed", "Borderless", "Fullscreen" }, new[] { "Window", "Borderless full screen", "Full screen" }, "Windowed"));
             s.Children.Add(Row("Window size", "How big the picture is. Larger sizes are also sharper.", "resolution", new[] { "960x720", "1280x720", "1600x900", "1920x1080", "2560x1440" }, new[] { "960 x 720", "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440" }, "1280x720"));
-            s.Children.Add(Row("Picture shape", "4:3 is the original shape. 16:9 stretches the picture to fill a wide screen.", "aspect", new[] { "4:3", "16:9" }, new[] { "4:3 (original)", "16:9 (stretched)" }, "4:3"));
+            s.Children.Add(Row("Picture shape", "4:3 is the original shape. 8:7 shows the PS2 picture without stretching it. 16:9 shows more at the sides; online, only when both of you choose it.", "aspect", new[] { "4:3", "8:7", "16:9" }, new[] { "4:3 (original)", "8:7", "16:9 (wide)" }, "4:3"));
             s.Children.Add(Row("Texture detail", "Keeps floors and walls clear at an angle.", "aniso", new[] { "Off", "4x", "16x" }, new[] { "Original", "Sharper (4x)", "Sharpest (16x)" }, "Off"));
             s.Children.Add(Row("Smooth display", "V-Sync stops the picture from tearing.", "vsync", new[] { "On", "Off" }, new[] { "On", "Off" }, "On"));
             s.Children.Add(Row("Graphics system", "Leave this on Automatic unless the picture is wrong or stays black.", "gsdx_api", new[] { "Auto", "D3D12", "D3D11", "Vulkan" }, new[] { "Automatic", "DirectX 12", "DirectX 11", "Vulkan" }, "Auto"));

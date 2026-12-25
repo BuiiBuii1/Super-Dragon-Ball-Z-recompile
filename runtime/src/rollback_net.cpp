@@ -242,7 +242,7 @@ bool connect(const std::string &spec, std::uint64_t version, const std::vector<s
     // Hello both ways: opens the routers and compares versions.
     const double began = now_ms();
     double sent = -1e9;
-    bool heard = false, known = false;
+    bool heard = false, known = false, their_wide = false;
     if (std::getenv("PS2_NET_RELAY")) g_has_direct = false;   // test: only through the server
     for (; !known; nap()) {
         if (now_ms() - sent > 100) {
@@ -250,7 +250,7 @@ bool connect(const std::string &spec, std::uint64_t version, const std::vector<s
             if (g_steam || g_has_direct || g_has_server) {
                 Out o('H');
                 o.put(version);
-                o.put<std::uint8_t>(heard);
+                o.put<std::uint8_t>(heard); o.put<std::uint8_t>(start.wide);
                 to_peer(o, true);
             }
         }
@@ -261,18 +261,21 @@ bool connect(const std::string &spec, std::uint64_t version, const std::vector<s
             const char type = in.get<char>();
             if (type == 'H') {
                 if (in.get<std::uint64_t>() != version) {
-                    Out o('H'); o.put(version); o.put<std::uint8_t>(1); to_peer(o, true);
+                    Out o('H'); o.put(version); o.put<std::uint8_t>(1); o.put<std::uint8_t>(start.wide); to_peer(o, true);
                     why = "the two games are not the same version";
                     return false;
                 }
                 heard = true;
                 if (in.get<std::uint8_t>()) known = true;
+                their_wide = in.get<std::uint8_t>() != 0;
             } else if (heard) known = true;
         }
     }
     // the other one may still be waiting for our answer
-    for (int i = 0; i < 3; ++i) { Out o('H'); o.put(version); o.put<std::uint8_t>(1); to_peer(o, true); }
+    for (int i = 0; i < 3; ++i) { Out o('H'); o.put(version); o.put<std::uint8_t>(1); o.put<std::uint8_t>(start.wide); to_peer(o, true); }
     std::fprintf(stderr, "[online] connected as player %d, %s\n", start.player + 1, g_steam ? "through Steam" : g_direct_heard ? "directly" : "through the server");
+    if (start.wide != their_wide) std::fprintf(stderr, "[online] only one of you has 16:9, so both see as much as in 4:3\n");
+    start.wide = start.wide && their_wide;
     if (g_steam) steam::leave_room();
 
     // Both memory cards at once, each to the other side; then player 1 gives the start signal.

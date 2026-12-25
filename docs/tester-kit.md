@@ -12,7 +12,7 @@ This download contains **no game**. It builds the game on your own PC, from your
 - **Everyone brings their own memory card:** online, player 1's card is in slot 1 and player 2's card is in slot 2, so you both fight with your own characters.
 - **A launcher for everything:** it installs the game from your disc image, starts it, and has pages for online play, settings, controls and saves.
 - **The original speed:** the game runs as fast as on the PlayStation 2, with no speed or frame rate patches.
-- **A sharper picture:** different window sizes, borderless or full screen, in the original 4:3 or stretched to 16:9, with clearer textures if you like.
+- **A sharper picture:** different window sizes, borderless or full screen, in the original 4:3, in 8:7 or in true 16:9 that shows more at the sides, with clearer textures if you like.
 - **DirectX 12, DirectX 11 or Vulkan**, chosen for you or by you.
 - **Controllers and keyboard:** plug a controller in before you start the game.
 - **Your saves:** two normal 8 MB PlayStation 2 memory card files. Back them up, bring a backup back, or import a card you already have (`.ps2`).
@@ -51,7 +51,7 @@ Nothing here needs it, but the download works with it: it asks for your disc ima
 
 - Each player uses their **own memory card**: player 1 (who opened the room) in slot 1, player 2 in slot 2. Only your own card is saved on your PC, and it is backed up before every match.
 - The game saves by itself only when player 1 has Auto-Save on. Otherwise save in OPTIONS after the match.
-- Both players need the **same download**: the game only connects equal versions. Versions 0.2, 0.3 and 0.4 can play together, on Windows and Linux, but not with 0.1.
+- Both players need the **same download**: the game only connects equal versions. Version 0.5 plays with 0.5, on Windows and Linux, but not with 0.4 or older. The 16:9 view is used online only when both of you choose it; otherwise both see as much as in 4:3.
 - *My own server*: one of you runs `build\server\sdbz-server.exe` (or **Run a server here** in the launcher) and opens UDP port 47743 in the router, or rents a small Linux machine and runs `server/deploy/install.sh` there.
 - *Steam*: nothing else to download. Both of you open Steam, each with your own account, choose **Steam** on the ONLINE page and type the same room code. Steam shows you as playing Spacewar, its test game. Two PCs have connected and started a match this way. If the buttons feel slow and your friend is not far away, player 1 sets **Button delay** to **1 - quickest**.
 - When you connect directly, the other player can see your internet address.
