@@ -95,7 +95,7 @@ namespace Sdbz
         readonly DispatcherTimer watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         readonly Random dice = new Random(3);
         readonly bool motion = SystemParameters.ClientAreaAnimation;
-        Process game, server, setup; Progress step = new Progress(); bool setupStopped; readonly List<UIElement> plain = new List<UIElement>(); bool stopping, warned, online; string page = "";
+        Process game, server, setup; Progress step = new Progress(); bool setupStopped, painting; readonly List<UIElement> plain = new List<UIElement>(); bool stopping, warned, online; string page = "";
 
         T Find<T>(string name) where T : class { return ui.FindName(name) as T; }
         string Art(string f) { return IOPath.Combine(root, "launcher", "art", f); }
@@ -145,15 +145,23 @@ namespace Sdbz
             Open("PLAY");
             if (!Installed) Say("Welcome! Press INSTALL and choose your own Super Dragon Ball Z disc image.");
             else if (!File.Exists(Iso)) Say("Your game disc image was not found. Press START to choose it.");
+            else if (!ArtMaker.Complete(IOPath.Combine(root, @"launcher\art"))) { Paint(Iso, bad => Say(bad == null ? "Press START and have a good fight!" : "The launcher's pictures could not be made: " + bad + ".")); Say("Making the launcher's pictures from your game. One moment..."); }
         }
 
-        // launcher\art (made from captures of one's own game) when it is there, otherwise drawn
+        // The game's own pictures when they are there; ArtMaker makes them after installing.
         void Dress()
         {
             Find<Image>("Back").Source = Picture("space.jpg"); Find<Image>("Goku").Source = Picture("goku.png"); Find<Image>("Clouds").Source = Picture("clouds.png"); Find<Image>("Logo").Source = Picture("logo.png");
             try { using (MemoryStream m = new MemoryStream(File.ReadAllBytes(Art("icon.ico")))) Icon = BitmapFrame.Create(m, BitmapCreateOptions.None, BitmapCacheOption.OnLoad); } catch { }
             foreach (UIElement e in plain) ui.Children.Remove(e); plain.Clear();
             if (Find<Image>("Logo").Source == null) Plain();
+        }
+
+        void Paint(string iso, Action<string> done)
+        {
+            painting = true;
+            System.Threading.Thread t = new System.Threading.Thread(delegate () { string bad = ArtMaker.Make(root, iso); Dispatcher.BeginInvoke(new Action(delegate { painting = false; Dress(); done(bad); })); });
+            t.SetApartmentState(System.Threading.ApartmentState.STA); t.IsBackground = true; t.Start();
         }
 
         // Without launcher\art (made from captures of one's own game, so never passed on): drawn here instead.
@@ -438,15 +446,20 @@ namespace Sdbz
         void EndSetup() { setupStopped = true; try { Process.Start(new ProcessStartInfo("taskkill.exe", "/t /f /pid " + setup.Id) { UseShellExecute = false, CreateNoWindow = true }); } catch { } }
         void SetupEnds(int code, string iso)
         {
-            bool good = code == 0 && Installed && !setupStopped;
+            bool good = code == 0 && Installed && !setupStopped; string art = "";
             if (good) { own["iso"] = iso; Keep(); try { Native.Finished(iso); } catch { } }
-            Finish(good);
+            if (good && !ArtMaker.Complete(IOPath.Combine(root, @"launcher\art")))
+            {
+                step.Part = 0.99; step.Text = "Making the launcher's pictures from your game..."; ShowSetup();
+                Paint(iso, bad => { Finish(true, bad == null ? "" : " (The launcher's pictures could not be made: " + bad + ". It tries again next time.)"); }); return;
+            }
+            Finish(good, art);
         }
-        void Finish(bool good)
+        void Finish(bool good, string art)
         {
             setup = null;
             Open(good ? "PLAY" : "INSTALL");
-            Say(good ? "Installed. Press START and have a good fight!" : setupStopped ? "Installing was stopped. You can start it again; finished parts are kept." : "Installing did not work: " + (step.Last.Length > 110 ? step.Last.Substring(0, 110) + "..." : step.Last) + "  Details: games\\sdbz\\install.log");
+            Say(good ? "Installed. Press START and have a good fight!" + art : setupStopped ? "Installing was stopped. You can start it again; finished parts are kept." : "Installing did not work: " + (step.Last.Length > 110 ? step.Last.Substring(0, 110) + "..." : step.Last) + "  Details: games\\sdbz\\install.log");
         }
 
         UIElement ControlsPage()
@@ -523,6 +536,7 @@ namespace Sdbz
         {
             if (game != null) { Say("The game is already open."); return; }
             if (setup != null || !Installed) { Open("INSTALL"); return; }
+            if (painting) { Say("One moment, the launcher's pictures are being made..."); return; }
             if (!File.Exists(Iso))
             {
                 Microsoft.Win32.OpenFileDialog d = new Microsoft.Win32.OpenFileDialog { Title = "Choose your Super Dragon Ball Z disc image", Filter = "Disc images (*.iso)|*.iso|All files|*.*" };
