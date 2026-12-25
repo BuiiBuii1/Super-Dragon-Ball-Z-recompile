@@ -51,7 +51,7 @@ Nothing here needs it, but the download works with it: it asks for your disc ima
 
 - Each player uses their **own memory card**: player 1 (who opened the room) in slot 1, player 2 in slot 2. Only your own card is saved on your PC, and it is backed up before every match.
 - The game saves by itself only when player 1 has Auto-Save on. Otherwise save in OPTIONS after the match.
-- Both players need the **same download**: the game only connects equal versions.
+- Both players need the **same download**: the game only connects equal versions. Version 0.2 cannot play with 0.1.
 - *My own server*: one of you runs `build\server\sdbz-server.exe` (or **Run a server here** in the launcher) and opens UDP port 47743 in the router, or rents a small Linux machine and runs `server/deploy/install.sh` there.
 - *Steam*: nothing else to download. Both of you open Steam, each with your own account, choose **Steam** on the ONLINE page and type the same room code. Steam shows you as playing Spacewar, its test game. Opening a Steam room is tested, a whole match between two PCs is not yet. If the buttons feel slow and your friend is not far away, player 1 sets **Button delay** to **1 - quickest**.
 - When you connect directly, the other player can see your internet address.
