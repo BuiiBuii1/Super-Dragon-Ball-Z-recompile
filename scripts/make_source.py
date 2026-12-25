@@ -63,7 +63,7 @@ def main():
     readme = readme.replace("1. Unpack the whole zip", "1. Download the zip from the [newest release](https://github.com/BuiiBuii1/Super-Dragon-Ball-Z-recompile/releases/latest) and unpack all of it", 1)
     (out / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     count, samples, bad = make_kit.check()
-    bad += ["picture " + f.relative_to(out).as_posix() for f in out.rglob("*") if ".git" not in f.parts and re.search(r"\.(png|jpe?g|ico|bmp|gif)$", f.name, re.I) and f.name != "plain.ico"]
+    bad += ["picture " + f.relative_to(out).as_posix() for f in out.rglob("*") if ".git" not in f.parts and re.search(r"\.(png|jpe?g|ico|bmp|gif)$", f.name, re.I) and f.name not in ("plain.ico", "sdbz-recomp.png")]
     print("checked %d files against %d samples of the game: %s" % (count, samples, "clean" if not bad else "NOT CLEAN"))
     print("\n".join(bad[:30]))
     for m in MODULES:

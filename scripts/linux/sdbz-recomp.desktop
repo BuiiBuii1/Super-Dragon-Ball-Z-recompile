@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Super Dragon Ball Z Recomp
+Comment=Super Dragon Ball Z as a native program, built from your own disc
+Exec=SDBZLauncher
+Icon=sdbz-recomp
+Terminal=false
+Categories=Game;

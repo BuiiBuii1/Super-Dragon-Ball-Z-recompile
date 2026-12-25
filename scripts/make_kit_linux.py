@@ -2,8 +2,9 @@
 """Puts the Linux version for others together: everything to build the game from one's own disc, and nothing of the game.
 Runs in the container that scripts/linux/README.md describes, and takes this project's files from the last commit.
 
-  python3 /src/scripts/make_kit_linux.py 0.4     -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.4-Linux-x64.tar.gz
+  python3 /src/scripts/make_kit_linux.py 0.4     -> /b/dist/Super-Dragon-Ball-Z-Recomp-v0.4-Linux-x64.AppImage and .tar.gz
 """
+import hashlib
 import io
 import re
 import shutil
@@ -34,6 +35,25 @@ def committed(repo, wanted):
                 (OUT / to).parent.mkdir(parents=True, exist_ok=True)
                 (OUT / to).write_bytes(content)
                 (OUT / to).chmod(0o755 if content[:2] == b"#!" or content[:4] == b"\x7fELF" else 0o644)
+
+
+def appimage(version):
+    """The same folder as the .tar.gz in one file that starts by itself: with scripts/linux/AppRun, behind the AppImage project's own starter."""
+    for name in ("AppRun", "sdbz-recomp.desktop", "sdbz-recomp.png"):
+        committed(ROOT, lambda f: name if f == "scripts/linux/" + name else None)
+    (OUT / ".DirIcon").write_bytes((OUT / "sdbz-recomp.png").read_bytes())
+    every = hashlib.sha256()
+    for f in sorted(p for p in OUT.rglob("*") if p.is_file()):
+        every.update(f.relative_to(OUT).as_posix().encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    (OUT / "package.txt").write_text("%s %s\n" % (version, every.hexdigest()[:16]))   # AppRun puts the files in place again when this changes
+    subprocess.run(["chmod", "-R", "u+rwX,go+rX,go-w", str(OUT)], check=True)
+    packed = WORK / "dist" / "appimage.squashfs"
+    subprocess.run(["mksquashfs", str(OUT), str(packed), "-noappend", "-root-owned", "-no-xattrs", "-comp", "zstd", "-Xcompression-level", "19", "-b", "1M", "-quiet", "-no-progress"], check=True)
+    target = OUT.with_name("%s-v%s-Linux-x64.AppImage" % (OUT.name, version))
+    target.write_bytes((WORK / "x" / "appimage-runtime").read_bytes() + packed.read_bytes())
+    target.chmod(0o755)
+    packed.unlink()
+    print("%s, %.0f MB" % (target, target.stat().st_size / 1048576))
 
 
 def main():
@@ -72,6 +92,7 @@ def main():
     with tarfile.open(target, "w:gz", compresslevel=6) as t:
         t.add(OUT, OUT.name, filter=plain)
     print("%s, %.0f MB" % (target, target.stat().st_size / 1048576))
+    appimage(version[0])
     return 0
 
 

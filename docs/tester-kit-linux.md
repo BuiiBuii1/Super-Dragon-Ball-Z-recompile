@@ -25,12 +25,15 @@ This download contains **no game**. It builds the game on your own PC, from your
 
 ## Installing
 
-1. Unpack the whole download into your home folder, for example with `tar xf Super-Dragon-Ball-Z-Recomp-v*-Linux-x64.tar.gz`.
-2. Open `SDBZLauncher` in it and press **INSTALL**. From a terminal: `./SDBZLauncher`.
+1. **AppImage:** allow it to run (in its properties, or `chmod +x Super-Dragon-Ball-Z-Recomp-v*.AppImage`) and open it.
+   **Or `.tar.gz`:** unpack all of it into your home folder and open `SDBZLauncher` in it.
+2. Press **INSTALL**.
 3. Choose your disc image. It takes about 5 to 30 minutes.
 4. At the end the launcher makes its pictures from your own game, less than a minute. Then press **START**.
 
-On a Steam Deck do this in desktop mode. Then add `SDBZLauncher` to Steam as a non-Steam game to have it in game mode.
+On a Steam Deck do this in desktop mode. Then add the AppImage, or `SDBZLauncher`, to Steam as a non-Steam game to have it in game mode.
+
+The AppImage keeps the built game, your saves and settings in `~/.local/share/super-dragon-ball-z-recomp`. A newer AppImage uses the same folder, so nothing is lost when you update; to remove the game, delete that folder too (save your memory cards first). If the AppImage does not open, your system may have no FUSE: start it with `--appimage-extract-and-run`.
 
 ## Keys
 

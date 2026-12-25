@@ -1,0 +1,31 @@
+#!/bin/sh
+# Start of the AppImage. The game is built from the player's own disc, and an AppImage cannot be written to:
+# so its files are put into a folder of the player's first, once for every version. Saves, settings and the built game there are kept.
+HERE=$(dirname "$(readlink -f "$0")")
+
+# unpacked, as RecompLauncher does it: this is already a normal folder
+if [ -z "$APPIMAGE" ]; then exec "$HERE/SDBZLauncher" "$@"; fi
+
+TO=${SDBZ_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/super-dragon-ball-z-recomp}
+
+sorry() {
+    echo "Super Dragon Ball Z: $1" >&2
+    if command -v zenity >/dev/null 2>&1; then zenity --error --title="Super Dragon Ball Z" --text="$1" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "Super Dragon Ball Z" --error "$1" 2>/dev/null
+    fi
+    exit 1
+}
+
+if [ "$(cat "$HERE/package.txt")" != "$(cat "$TO/installed.txt" 2>/dev/null)" ]; then
+    mkdir -p "$TO" 2>/dev/null || sorry "This folder could not be made: $TO"
+    free=$(df -Pk "$TO" 2>/dev/null | { read -r line; read -r disk all used free rest; echo "$free"; })
+    case $free in "" | *[!0-9]*) free=9999999 ;; esac
+    [ "$free" -ge 700000 ] || sorry "There is not enough free space in $TO. The files need 700 MB, and building the game about 4 GB."
+    rm -f "$TO/installed.txt"
+    # an open game keeps the old file it is using
+    cp -R -P -p --remove-destination "$HERE/." "$TO/" || sorry "The files could not be put into $TO"
+    chmod u+w "$TO"
+    cp "$HERE/package.txt" "$TO/installed.txt" || sorry "The files could not be put into $TO"
+fi
+unset APPIMAGE APPDIR ARGV0 OWD
+exec "$TO/SDBZLauncher" "$@"

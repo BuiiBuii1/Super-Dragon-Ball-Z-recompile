@@ -47,6 +47,10 @@ O backend é opcional: sem ele, ou definindo `PS2_GS_BACKEND=software`, no
 desktop/web o jogo usa o renderer WebGPU interno do runtime MIT e no Android o
 fallback de raster por software sobre SDL (mais lento em ambos os casos).
 
+## AppImage (Linux)
+
+The `.AppImage` starts with the AppImage project's [type2-runtime](https://github.com/AppImage/type2-runtime) 20251108 (MIT), which contains libfuse (LGPL-2.1), squashfuse (BSD-2-Clause), zstd (BSD-3-Clause), zlib and musl (MIT). It is used unchanged.
+
 ## Outras ferramentas e marcas
 
 - Ferramentas externas usadas apenas em pesquisa e desenvolvimento — **não

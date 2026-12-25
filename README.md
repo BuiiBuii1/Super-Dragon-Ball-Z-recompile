@@ -31,7 +31,7 @@ This project contains **no game**. It builds the game on your own PC, from your 
 3. Choose your disc image. It takes about 5 to 30 minutes. If your virus scanner slows it down or stops it, allow the folder.
 4. At the end the launcher makes its pictures from your own game, about 15 seconds. Then press **START**.
 
-On Linux, download the `Linux-x64.tar.gz` from the same page, unpack all of it into your home folder and open `SDBZLauncher`. The rest is the same, and it works with a controller too.
+On Linux, download the `Linux-x64.AppImage` from the same page, allow it to run (in its properties, or `chmod +x`) and open it. It keeps the built game and your saves in `~/.local/share/super-dragon-ball-z-recomp`. The `Linux-x64.tar.gz` is the same as a plain folder: unpack it and open `SDBZLauncher`. The rest is the same, and it works with a controller too.
 
 ## Keys
 

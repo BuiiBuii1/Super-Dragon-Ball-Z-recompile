@@ -6,6 +6,7 @@ get() { [ -f "$1" ] || curl -fL --retry 3 -o "$1" "$3"; echo "$2  $1" | sha256su
 get zig.tar.xz 24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz
 get wgpu.zip 95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip
 get sdl2.tar.gz 5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165 https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz
+get appimage-runtime 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64   # starts the AppImage
 [ -x $T/zig/zig ] || { tar xf zig.tar.xz; mv zig-x86_64-linux-0.14.1 $T/zig; }
 [ -f $T/wgpu-native/lib/libwgpu_native.so ] || unzip -qo wgpu.zip -d $T/wgpu-native
 [ -d /src/toolchain/zlib ] && cp -r /src/toolchain/zlib $T/
