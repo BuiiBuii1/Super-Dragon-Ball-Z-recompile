@@ -334,6 +334,9 @@ namespace Sdbz
             g.Children.Add(b); to.Children.Add(g); return b;
         }
 
+        bool toldEmpty;
+        // Each player brings their own card to a match: say so when it holds nothing, once.
+        static bool NoSave() { try { return !File.Exists(Native.Card) || System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Native.Card)).IndexOf("BASLUS-21442", StringComparison.Ordinal) < 0; } catch { return false; } }
         bool HasSteam { get { return File.Exists(IOPath.Combine(root, @"build\native-sdbz\steam_api64.dll")); } }
         UIElement OnlinePage()
         {
@@ -355,7 +358,9 @@ namespace Sdbz
                 if (!steam && !Regex.IsMatch(to, @"^[A-Za-z0-9.\-]+(:\d{1,5})?$")) { Say("Fill in the server's address first, for example 203.0.113.5"); return; }
                 if (!Regex.IsMatch(code, "^[A-Z0-9]{3,12}$")) { Say("Choose a room code of 3 to 12 letters or numbers, the same one for both of you."); return; }
                 Keep(); if (steam && !HasSteam) { Say("This build has no Steam in it. It needs Valve's Steamworks SDK in third_party\\steamworks when installing."); return; }
-                if (steam) { if (Process.GetProcessesByName("steam").Length == 0) { Say("Open Steam and sign in first, then press Fight! again."); return; } Play("steam=1;room=" + code); return; }
+                if (steam && Process.GetProcessesByName("steam").Length == 0) { Say("Open Steam and sign in first, then press Fight! again."); return; }
+                if (!toldEmpty && NoSave()) { toldEmpty = true; Say("Your memory card has no Super Dragon Ball Z save on it, so your friend will not see your fighters. Import yours under SAVES, or press Fight! again to play without."); return; }
+                if (steam) { Play("steam=1;room=" + code); return; }
                 Play("server=" + (to.Contains(":") ? to : to + ":47743") + ";room=" + code);
             }));
             b.Children.Add(Plaque("New code", delegate

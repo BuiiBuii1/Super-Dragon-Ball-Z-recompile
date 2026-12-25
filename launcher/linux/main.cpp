@@ -190,9 +190,9 @@ string asked; int tries = 0; double again = 0;
 // Steam says no while it is still signing in: worth another try. The reasons are kept, since every try writes a new log.
 bool steam_not_ready(const string &why) { for (const char *t : {"Steam is offline", "Steam did not start", "Steam could not open", "Steam does not offer"}) if (starts(why, t)) return true; return false; }
 void remember(const string &why) { char t[40]; const std::time_t n = std::time(nullptr); std::strftime(t, sizeof t, "%Y-%m-%d %H:%M:%S  ", std::localtime(&n)); std::ofstream o(fs::path(game_log()).parent_path() / "online_tries.log", std::ios::app); o << t << why << "\n"; }
-void begin(const string &match);
-void play(const string &match) { tries = 0; again = 0; asked = match; begin(match); }
-void begin(const string &match) {
+void start_game(const string &match);
+void play(const string &match) { tries = 0; again = 0; asked = match; start_game(match); }
+void start_game(const string &match) {
     if (game) { help = "The game is already open."; return; }
     if (setup || !installed()) { open("INSTALL"); focus = "disc"; return; }
     if (painting) { help = "One moment, the launcher's pictures are being made..."; return; }
@@ -226,7 +226,7 @@ void watch() {
             else done_installing(good, "");
         }
     }
-    if (again > 0 && now_s > again) { again = 0; if (!game && page == "PLAY") begin(asked); }
+    if (again > 0 && now_s > again) { again = 0; if (!game && page == "PLAY") start_game(asked); }
     if (!game) return; const string log = read(game_log());
     if (waitpid(game, &s, WNOHANG) != game) {
         if (!warned && log.find("using software GS") != string::npos) { warned = true; help = "The fast graphics did not start, so battles will be slow. Is a Vulkan driver installed for your graphics card?"; }
@@ -272,6 +272,9 @@ void settings_page() {
     if (plaque("again", "Install from a disc image...", {X, y - 4, 250, 36})) { open("INSTALL"); focus = "disc"; }
 }
 
+// Each player brings their own card to a match: say so when it holds nothing, once.
+bool told_empty = false;
+bool no_save() { return read(card(1)).find("BASLUS-21442") == string::npos; }
 bool has_steam() { return exists(root + "/build/native-sdbz/libsteam_api.so"); }
 void online_page() {
     const bool steam = mine("route", has_steam() ? "steam" : "server") == "steam"; string &room = own["room"], &to = own["server"]; float y = 172;
@@ -285,6 +288,7 @@ void online_page() {
         if (!steam && !good_to) help = "Fill in the server's address first, for example 203.0.113.5"; else if (!good_room) help = "Choose a room code of 3 to 12 letters or numbers, the same one for both of you.";
         else if (steam && !has_steam()) help = "This build has no Steam in it. Unpack the whole download again and install once more.";
         else if (steam && !running("steam")) help = "Open Steam and sign in first, then press Fight! again.";
+        else if (!told_empty && no_save()) { told_empty = true; help = "Your memory card has no Super Dragon Ball Z save on it, so your friend will not see your fighters. Import yours under SAVES, or press Fight! again to play without."; }
         else { keep(); play(steam ? "steam=1;room=" + room : "server=" + (to.find(':') != string::npos ? to : to + ":47743") + ";room=" + room); }
     }
     if (plaque("code", "New code", r.next("New code"))) { std::random_device q; room.clear(); for (int k = 0; k < 6; ++k) room += "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[q() % 32]; keep(); help = "Give this code to your friend."; }
