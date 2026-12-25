@@ -13,7 +13,7 @@ import make_kit
 
 ROOT = make_kit.ROOT
 # left out: android/ and assets/ (another game's app, with its pictures), web/, config/ and the documents about that game
-KEEP = set(make_kit.FILES) | {"CREDITS.md", "docs/tester-kit.md", ".gitmodules"}
+KEEP = set(make_kit.FILES) | {"CREDITS.md", "docs/tester-kit.md", "docs/tester-kit-linux.md", ".gitmodules"}
 MODULES = ("third_party/pcsx2", "third_party/GekkoNet")
 MORE = """
 ## The source
@@ -23,17 +23,17 @@ Everything the game is built with is in this repository, except what other proje
 - `third_party/GekkoNet` and `third_party/pcsx2` are links to their own repositories: `git submodule update --init third_party/GekkoNet`. PCSX2 is only needed to build `pcsx2-gsrunner.exe` yourself: apply `patches/pcsx2-sdbz-all.patch`, then run `scripts/build_gsdx_backend_win.ps1`.
 - The compiler (Zig 0.14.1), Python, SDL2, wgpu-native, zlib and Valve's `steam_api64.dll` are in the release: copy its folders `toolchain`, `steam` and `build` into the clone.
 
-Then `launcher\\build.cmd` makes `SDBZLauncher.exe`, and **INSTALL** in it builds the game from your disc. `scripts/make_kit.py <version>` makes the release.
+Then `launcher\\build.cmd` makes `SDBZLauncher.exe`, and **INSTALL** in it builds the game from your disc. `scripts/make_kit.py <version>` makes the release. The Linux version is made in a container: see `scripts/linux/README.md`.
 
 | Folder | What is in it |
 | --- | --- |
 | `recomp` | the translators: PlayStation 2 machine code to C++ (`eerecomp`, `vurecomp`) |
 | `runtime`, `host`, `menu` | the console around it: graphics, sound, disc, memory card, rollback online play |
-| `launcher` | the launcher for Windows |
+| `launcher` | the launcher for Windows, and in `launcher/linux` the one for Linux |
 | `server` | the server for playing online without Steam |
 | `scripts` | building and packaging |
 
-This is a port of [NUN5-Recomp](https://github.com/gmmelo127/NUN5-Recomp) by Samir Nuri to this game. Its Android, Linux and web versions are not part of this one: find them there.
+This is a port of [NUN5-Recomp](https://github.com/gmmelo127/NUN5-Recomp) by Samir Nuri to this game. Its Android and web versions are not part of this one: find them there.
 
 """
 

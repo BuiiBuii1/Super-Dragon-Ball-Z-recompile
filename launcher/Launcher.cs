@@ -532,7 +532,12 @@ namespace Sdbz
         string Own(string key, string otherwise) { return own.ContainsKey(key) && own[key].Length > 0 ? own[key] : otherwise; }
 
         void Play() { Play(null); }
-        void Play(string match)
+        string asked; int tries;
+        // Steam says no while it is still signing in: worth another try. The reasons are kept, since every try writes a new log.
+        static bool SteamNotReady(string why) { return why.StartsWith("Steam is offline") || why.StartsWith("Steam did not start") || why.StartsWith("Steam could not open") || why.StartsWith("Steam does not offer"); }
+        void Remember(string why) { try { File.AppendAllText(IOPath.Combine(IOPath.GetDirectoryName(Log), "online_tries.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + why + "\r\n"); } catch { } }
+        void Play(string match) { tries = 0; asked = match; Start(match); }
+        void Start(string match)
         {
             if (game != null) { Say("The game is already open."); return; }
             if (setup != null || !Installed) { Open("INSTALL"); return; }
@@ -566,7 +571,16 @@ namespace Sdbz
             Match m = Regex.Match(log, @"halted: (.+)"); string why = m.Success ? m.Groups[1].Value.Trim() : "";
             game = null; ShowHero();
             Match f = Regex.Match(log, @"\[online\] failed: (.+)");
-            if (online && !stopping && (f.Success || why.StartsWith("online: "))) { Open("ONLINE"); Say("The match ended: " + (f.Success ? f.Groups[1].Value.Trim() : why.Substring(8)) + "."); return; }
+            if (online && !stopping && (f.Success || why.StartsWith("online: ")))
+            {
+                string reason = f.Success ? f.Groups[1].Value.Trim() : why.Substring(8); Remember(reason);
+                if (f.Success && SteamNotReady(reason) && ++tries < 6)
+                {
+                    Say("Steam is not ready yet. Trying again... (" + tries + " of 5)"); string match = asked; int turn = tries;
+                    DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; t.Tick += delegate { t.Stop(); if (game == null && asked == match && tries == turn && page == "PLAY") Start(match); }; t.Start(); return;
+                }
+                Open("ONLINE"); Say("The match ended: " + reason + "."); return;
+            }
             Say(stopping ? "The game was stopped." : why == "window closed" ? "Welcome back. Press START to play again." : "The game stopped by itself" + (why.Length > 0 ? ": " + why : "") + ". Details are in games\\sdbz\\last_run.log.");
             if (page == "SAVES") { string t = Find<TextBlock>("Help").Text; Open("SAVES"); Say(t); }
         }

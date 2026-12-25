@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the native Windows runner without CMake or a Unix shell.
+"""Build the native runner for Windows, or on Linux for Linux, without CMake or a Unix shell.
 
 The release toolchain ships Zig as its C++ compiler. This script compiles the
 runtime, the SDL2 window host and the generated game units with
@@ -42,6 +42,11 @@ SYSTEM_LIBS = ["user32", "gdi32", "ole32", "shell32", "ws2_32", "dxgi", "d3d12",
                "bcrypt", "ntdll", "psapi"]
 
 
+LINUX = os.name != "nt"
+# the C library of 2022, so that the game also starts on systems that are not new (Steam Deck, Debian 12, Ubuntu 22.04)
+TARGET = "x86_64-linux-gnu.2.35" if LINUX else "x86_64-windows-gnu"
+
+
 def embed(root: Path, source: str, name: str, out: Path) -> None:
     text = (root / source).read_text()
     out.write_text('extern const char %s[];\nconst char %s[] = R"WGSL(%s)WGSL";\n' % (name, name, text))
@@ -52,9 +57,9 @@ def compile_one(job):
     obj.parent.mkdir(parents=True, exist_ok=True)
     if str(src).endswith(".c"):
         flags = ["-O2"] + [f for i, f in enumerate(flags) if f.startswith("-march") or f == "-I" or (i and flags[i - 1] == "-I")]
-        cmd = [zig, "cc", "-target", "x86_64-windows-gnu", *flags, "-c", str(src), "-o", str(obj)]
+        cmd = [zig, "cc", "-target", TARGET, *flags, "-c", str(src), "-o", str(obj)]
     else:
-        cmd = [zig, "c++", "-target", "x86_64-windows-gnu", *flags, "-c", str(src), "-o", str(obj)]
+        cmd = [zig, "c++", "-target", TARGET, *flags, "-c", str(src), "-o", str(obj)]
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if proc.returncode != 0:
         return str(src), proc.stdout
@@ -104,7 +109,7 @@ def main() -> int:
     # links it lazily, but an explicit object list would duplicate main().
     sources += [p for p in sorted(generated.glob("*.cpp")) if p.name != "vurecomp.cpp"]
     flags = [
-        "-std=c++20", "-O3", "-march=" + args.march, "-DNDEBUG", "-DPS2_GPU", "-DPS2_WINDOW", "-DSDL_MAIN_HANDLED",
+        "-std=c++20", "-O3", "-march=" + args.march, "-DNDEBUG", "-DPS2_GPU", "-DPS2_WINDOW", *([] if LINUX else ["-DSDL_MAIN_HANDLED"]),
         "-I", str(root / "runtime/include"), "-I", str(root / "runtime/src"),
         "-I", str(root / "menu"), "-I", str(root / "runtime/src/menu"),
         "-I", str(root / "runtime/src/gs/gpu"),
@@ -130,7 +135,7 @@ def main() -> int:
         own = ["-I", str(gekko / "include")] if src.name == "rollback.cpp" else ["-DGEKKONET_STATIC", "-DGEKKONET_NO_ASIO", "-w", "-I", str(gekko / "include"),
                "-I", str(gekko / "include/private"), "-I", str(gekko / "thirdparty")] if gekko in src.parents else []
         if src.name == "rollback_steam.cpp" and (steamworks / "public").is_dir():
-            own = ["-DPS2_STEAM", "-w", "-isystem", str(steamworks / "public")]
+            own = ["-DPS2_STEAM", "-w", "-isystem", str(steamworks / "public")] + (["-I", str(root / "steam/linux")] if LINUX else [])
         sig = "%s|%s|%s" % (digest, src_hash, src)
         if src.name == "rollback_steam.cpp":   # built again when the Steam files change place
             sig += "|" + str(steamworks)
@@ -166,17 +171,21 @@ def main() -> int:
         objects.append(objdir / (key + ".o"))
     rsp = out / "objects.rsp"
     rsp.write_text("\n".join('"%s"' % str(o) for o in objects) + "\n")
-    exe = out / "ps2run.exe"
-    link = [zig, "c++", "-target", "x86_64-windows-gnu", "-o", str(exe), "@" + str(rsp),
+    exe = out / ("ps2run" if LINUX else "ps2run.exe")
+    link = [zig, "c++", "-target", TARGET, "-o", str(exe), "@" + str(rsp),
             str(sdl / "lib/x64/SDL2.lib"), str(wgpu / "lib/libwgpu_native.dll.a")]
-    for lib in SYSTEM_LIBS:
+    if LINUX:   # the libraries lie next to the program
+        link = [zig, "c++", "-target", TARGET, "-o", str(exe), "@" + str(rsp), "-Wl,-rpath,$ORIGIN", str(sdl / "lib/libSDL2-2.0.so.0"), str(wgpu / "lib/libwgpu_native.so"),
+                "-ldl", "-lpthread", "-lm", "-s"]
+    for lib in [] if LINUX else SYSTEM_LIBS:
         link += ["-l" + lib]
     print("linking", exe.name)
     proc = subprocess.run(link, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if proc.returncode != 0:
         print(proc.stdout[-8000:], file=sys.stderr)
         return 1
-    for name, source in (("SDL2.dll", sdl / "lib/x64/SDL2.dll"),
+    for name, source in (("libSDL2-2.0.so.0", sdl / "lib/libSDL2-2.0.so.0"), ("libwgpu_native.so", wgpu / "lib/libwgpu_native.so"),
+                         ("libsteam_api.so", steamworks / "redistributable_bin/linux64/libsteam_api.so")) if LINUX else (("SDL2.dll", sdl / "lib/x64/SDL2.dll"),
                          ("SDL3.dll", sdl / "lib/x64/SDL3.dll"),
                          ("steam_api64.dll", steamworks / "redistributable_bin/win64/steam_api64.dll"),
                          ("wgpu_native.dll", wgpu / "lib/wgpu_native.dll"),
@@ -185,11 +194,11 @@ def main() -> int:
                          ("dxcompiler.dll", wgpu / "lib/dxcompiler.dll")):
         if source.is_file():
             shutil.copy2(source, out / name)
-    # online play: both games must come from the same sources and the same disc (asio: not used)
+    # online play: both games must come from the same sources and the same disc (asio: not used; musttail: only how Linux jumps, not what it does)
     digest = hashlib.sha256()
     for base in (root / "runtime", root / "host", gekko, generated):
         for p in sorted((p for p in base.rglob("*") if p.suffix in (".cpp", ".hpp", ".h", ".inc") and "asio" not in p.parts), key=lambda p: p.relative_to(base).as_posix()):
-            digest.update(p.relative_to(base).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
+            digest.update(p.relative_to(base).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n").replace(b"[[clang::musttail]] ", b""))
     (out / "version.txt").write_text(digest.hexdigest()[:16])
     print("built", exe)
     return 0

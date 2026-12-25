@@ -1,5 +1,5 @@
 #pragma once
-// Not Valve's file: the few calls into steam_api64.dll that online play needs, written down by hand from the public
+// Not Valve's file: the few calls into steam_api64.dll (libsteam_api.so) that online play needs, written down by hand from the public
 // documentation (partner.steamgames.com/doc/api). Used when the Steamworks SDK is not in third_party/steamworks.
 // Valve's licence allows passing on the DLL with a program, but not the SDK's own headers.
 #include <cstdint>
@@ -24,6 +24,9 @@ constexpr std::uint32_t k_EChatRoomEnterResponseSuccess = 1;
 constexpr int k_nSteamNetworkingSend_UnreliableNoNagle = 1;
 constexpr int k_nSteamNetworkingSend_AutoRestartBrokenSession = 32;
 
+#ifndef _WIN32   // Steam packs its answers tighter everywhere but on Windows
+#pragma pack(push, 4)
+#endif
 struct LobbyEnter_t {
     static constexpr int k_iCallback = 504;
     std::uint64_t m_ulSteamIDLobby;
@@ -40,6 +43,9 @@ struct LobbyCreated_t {
     int m_eResult;
     std::uint64_t m_ulSteamIDLobby;
 };
+#ifndef _WIN32
+#pragma pack(pop)
+#endif
 
 #pragma pack(push, 1)
 struct SteamNetworkingIdentity {

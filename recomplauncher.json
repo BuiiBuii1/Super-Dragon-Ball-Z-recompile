@@ -26,7 +26,8 @@
   ],
   "start": {
     "program": [
-      "SDBZLauncher.exe"
+      "SDBZLauncher.exe",
+      "SDBZLauncher"
     ],
     "args": [
       "--play",
@@ -36,7 +37,8 @@
   },
   "prepare": {
     "program": [
-      "SDBZLauncher.exe"
+      "SDBZLauncher.exe",
+      "SDBZLauncher"
     ],
     "args": [
       "--prepare",
@@ -44,7 +46,6 @@
     ],
     "label": "Building the game from your disc (about 5 to 30 minutes)",
     "done": [
-      "{install}/build/native-sdbz/ps2run.exe",
       "{install}/build/native-sdbz/prepared.txt"
     ]
   },
@@ -306,12 +307,12 @@
       "version": "10"
     },
     "minimum": {
-      "os": "Windows 10 or 11 (64-bit)",
+      "os": "Windows 10 or 11, or Linux from about 2022 (64-bit)",
       "cpu": "A processor from about 2013 or newer (AVX2)",
       "cpu_features": [
         "avx2"
       ],
-      "gpu": "A graphics card with DirectX 12 or Vulkan",
+      "gpu": "A graphics card with DirectX 12 or Vulkan (Linux: Vulkan)",
       "storage": "4 GB of free space"
     }
   }

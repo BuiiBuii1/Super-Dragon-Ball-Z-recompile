@@ -18,7 +18,7 @@ FILES = ("LICENSE", "CREDITS.md", "CMakeLists.txt", "Play Super Dragon Ball Z.cm
 OTHERS = ("scripts/ntsc_ccs.py", "scripts/gt4_core.py", "scripts/dev/", "scripts/android/", "scripts/build_web.sh", "scripts/serve.py")   # for other games and systems
 STEAM = ("steam/public/steam/steam_api_flat.h", "steam/redistributable_bin/win64/steam_api64.dll")   # our own header; the DLL Valve allows
 RUNNER = ("pcsx2-gsrunner.exe", "SDL3.dll", "dxcompiler.dll", "freetype.dll", "jpeg62.dll", "libpng16.dll", "libsharpyuv.dll", "libwebp.dll",
-          "lz4.dll", "plutosvg.dll", "plutovg.dll", "ryml.dll", "z.dll", "zstd.dll")
+          "lz4.dll", "plutosvg.dll", "plutovg.dll", "ryml.dll", "shaderc_shared.dll", "z.dll", "zstd.dll")
 PYTHON = ("python.exe", "python3.dll", "python311.dll", "vcruntime140.dll", "vcruntime140_1.dll", "LICENSE.txt")
 NOT_PYTHON = ("test", "tests", "site-packages", "idlelib", "tkinter", "turtledemo", "ensurepip", "lib2to3", "__pycache__", "pydoc_data", "venv")
 
@@ -42,7 +42,7 @@ def check():
     bad = []
     names = re.compile(r"(\.(iso|ps2|state|bin|ppm|log|dmp|pdb|psu)$)|ps2run|SLUS_|(^|/)generated/|launcher/art/|steam_api|steamworks|launcher\.ini|iso_path|last_run", re.I)
     user = os.environ.get("USERNAME", "")
-    words = [w for w in {user, Path.home().name} if len(w) > 3]
+    words = [w for w in {user, Path.home().name} if len(w) > 3 and w != "root"]
     needles = [n for w in words for n in (w.encode(), w.encode("utf-16-le"))]
     # samples of the game's program: 32 bytes every 4 KB, without the dull ones
     samples = set()
@@ -124,6 +124,7 @@ def main():
     deps = tools / "dl/deps/deps/licenses"
     if deps.is_dir():
         tree(deps, "build/native-sdbz/gsdx/licenses")
+    copy(runner / "licenses/shaderc.txt", "build/native-sdbz/gsdx/licenses/shaderc.txt")   # made by scripts/linux/shaderc_win.sh
     crt = sorted(Path("C:/").glob("Program Files*/Microsoft Visual Studio/2022/*/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT"))
     if not crt:
         raise SystemExit("Microsoft's redistributable C++ runtime was not found")

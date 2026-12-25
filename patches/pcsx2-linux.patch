@@ -1,0 +1,44 @@
+diff --git a/common/CMakeLists.txt b/common/CMakeLists.txt
+index 7d3dd44..fd7b78c 100644
+--- a/common/CMakeLists.txt
++++ b/common/CMakeLists.txt
+@@ -180,9 +180,6 @@ else()
+ 	)
+ 	target_link_libraries(common PRIVATE
+ 		${DBUS_LINK_LIBRARIES}
+-		X11::X11
+-		X11::Xrandr
+-		X11::Xi
+ 	)
+ 	if(USE_BACKTRACE)
+ 		target_compile_definitions(common PRIVATE "HAS_LIBBACKTRACE=1")
+diff --git a/pcsx2/ImGui/ImGuiOverlays.cpp b/pcsx2/ImGui/ImGuiOverlays.cpp
+index a984613..a65c655 100644
+--- a/pcsx2/ImGui/ImGuiOverlays.cpp
++++ b/pcsx2/ImGui/ImGuiOverlays.cpp
+@@ -600,8 +600,10 @@ __ri void ImGuiManager::DrawPerformanceOverlay(float& position_y, float scale, f
+ 				return std::pair(lo, hi);
+ 			};
+ 
+-			auto [initial_lo, initial_hi] = compute_window_extents(history);
+-			auto [min_val, max_val] = [&]() {
++			float initial_lo, initial_hi;
++			std::tie(initial_lo, initial_hi) = compute_window_extents(history);
++			float min_val, max_val;
++			std::tie(min_val, max_val) = [&]() {
+ 				float lo = initial_lo;
+ 				float hi = initial_hi;
+ 				if (hi < lo)
+@@ -647,8 +649,10 @@ __ri void ImGuiManager::DrawPerformanceOverlay(float& position_y, float scale, f
+ 			for (u32 i = 0; i < sample_count; i++)
+ 				vps_history[i] = (ft_history[i] >= 0.01f) ? std::min(10000.0f, 1000.0f / ft_history[i]) : 0.0f;
+ 
+-			auto [vps_initial_lo, vps_initial_hi] = compute_window_extents(vps_history);
+-			auto [vps_scale_min, vps_scale_max] = [&]() {
++			float vps_initial_lo, vps_initial_hi;
++			std::tie(vps_initial_lo, vps_initial_hi) = compute_window_extents(vps_history);
++			float vps_scale_min, vps_scale_max;
++			std::tie(vps_scale_min, vps_scale_max) = [&]() {
+ 				float lo = vps_initial_lo;
+ 				float hi = vps_initial_hi;
+ 				if (hi < lo)
